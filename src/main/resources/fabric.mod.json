@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "hardcoretoggle",
+  "version": "${version}",
+  "name": "Hardcore Creative Toggle",
+  "description": "Switch between Survival and Creative in Hardcore mode using a custom keybind.",
+  "authors": ["Pranav"],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.pranav.hardcoretoggle.HardcoreToggleMod"
+    ],
+    "client": [
+      "com.pranav.hardcoretoggle.HardcoreToggleClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.0",
+    "fabric-api": "*",
+    "minecraft": "26.3",
+    "java": ">=25"
+  }
+}
