@@ -47,3 +47,33 @@ jobs:
           path: |
             build/libs/*.jar
             !build/libs/*-sources.jar
+
+      - name: Inspect MC 26.3 class signatures (on failure)
+        if: failure()
+        run: |
+          MC_JAR=""
+          while IFS= read -r j; do
+            if jar tf "$j" 2>/dev/null | grep -q "net/minecraft/client/KeyMapping.class"; then
+              MC_JAR="$j"
+              break
+            fi
+          done < <(find "$HOME/.gradle/caches" .gradle -type f -name "*.jar" ! -name "*sources*" 2>/dev/null | grep "26\.3" || true)
+
+          if [ -z "$MC_JAR" ]; then
+            echo "KeyMapping.class wala Minecraft 26.3 JAR cache mein nahi mila."
+            exit 0
+          fi
+
+          echo "Inspecting: $MC_JAR"
+          echo "=== KeyMapping ==="
+          javap -cp "$MC_JAR" net.minecraft.client.KeyMapping || true
+          echo "=== InputConstants ==="
+          javap -cp "$MC_JAR" com.mojang.blaze3d.platform.InputConstants | grep -E "class |KEY_G|KEYSYM|KEYBOARD|Type|getKey" || true
+          echo "=== InputConstants\$Type ==="
+          javap -cp "$MC_JAR" 'com.mojang.blaze3d.platform.InputConstants$Type' || true
+          echo "=== LocalPlayer message methods ==="
+          javap -cp "$MC_JAR" net.minecraft.client.player.LocalPlayer | grep -iE "message|overlay|chat" || true
+          echo "=== Player message methods ==="
+          javap -cp "$MC_JAR" net.minecraft.world.entity.player.Player | grep -iE "message|overlay|chat" || true
+          echo "=== Gui overlay methods ==="
+          javap -cp "$MC_JAR" net.minecraft.client.gui.Gui | grep -iE "overlay|message" || true
