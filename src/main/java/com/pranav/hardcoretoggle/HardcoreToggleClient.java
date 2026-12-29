@@ -11,7 +11,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import org.lwjgl.glfw.GLFW;
 
 @Environment(EnvType.CLIENT)
 public class HardcoreToggleClient implements ClientModInitializer {
@@ -25,8 +24,7 @@ public class HardcoreToggleClient implements ClientModInitializer {
 
         toggleKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.hardcoretoggle.switch",
-                InputConstants.Type.KEYSYM,
-                GLFW.GLFW_KEY_G,
+                InputConstants.KEY_G,
                 category
         ));
 
@@ -39,9 +37,8 @@ public class HardcoreToggleClient implements ClientModInitializer {
                 if (ClientPlayNetworking.canSend(TogglePayload.TYPE)) {
                     ClientPlayNetworking.send(new TogglePayload());
                 } else {
-                    client.player.displayClientMessage(
-                            Component.literal("Is server par mod install nahi hai!").withStyle(ChatFormatting.RED),
-                            true
+                    client.player.sendSystemMessage(
+                            Component.literal("Is server par mod install nahi hai!").withStyle(ChatFormatting.RED)
                     );
                 }
             }
